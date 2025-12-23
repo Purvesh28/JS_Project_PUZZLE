@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JS Sliding Puzzle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: #1e1e2f;
+    font-family: Arial, sans-serif;
+    color: white;
+  }
+
+  .container {
+    text-align: center;
+  }
+
+  h1 {
+    margin-bottom: 10px;
+  }
+
+  .puzzle {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .tile {
+    width: 100px;
+    height: 100px;
+    background: #4e4eff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2rem;
+    font-weight: bold;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .tile:hover {
+    transform: scale(1.05);
+  }
+
+  .empty {
+    background: transparent;
+    cursor: default;
+  }
+
+  button {
+    margin-top: 15px;
+    padding: 10px 16px;
+    font-size: 1rem;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    background: #7ea9ff;
+    color: white;
+  }
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>Sliding Puzzle</h1>
+  <p>Arrange numbers 1 → 8</p>
+
+  <div class="puzzle" id="puzzle"></div>
+
+  <button onclick="shuffle()">Shuffle</button>
+</div>
+
+<script>
+const puzzle = document.getElementById("puzzle");
+let tiles = [1, 2, 3, 4, 5, 6, 7, 8, null];
+
+function render() {
+  puzzle.innerHTML = "";
+  tiles.forEach((value, index) => {
+    const tile = document.createElement("div");
+    tile.className = "tile";
+    if (value === null) {
+      tile.classList.add("empty");
+    } else {
+      tile.textContent = value;
+      tile.onclick = () => move(index);
+    }
+    puzzle.appendChild(tile);
+  });
+}
+
+function move(index) {
+  const emptyIndex = tiles.indexOf(null);
+  const validMoves = [
+    index - 1,
+    index + 1,
+    index - 3,
+    index + 3
+  ];
+
+  if (validMoves.includes(emptyIndex)) {
+    [tiles[index], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[index]];
+    render();
+    checkWin();
+  }
+}
+
+function shuffle() {
+  for (let i = tiles.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+  }
+  render();
+}
+
+function checkWin() {
+  const win = [1,2,3,4,5,6,7,8,null];
+  if (JSON.stringify(tiles) === JSON.stringify(win)) {
+    setTimeout(() => alert("🎉 You solved the puzzle!"), 200);
+  }
+}
+
+shuffle();
+</script>
+</body>
+</html>
